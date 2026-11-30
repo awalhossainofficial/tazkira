@@ -1,8 +1,8 @@
 <div align="center">
 
-<a href="https://awalhossainofficial.github.io/tazkira/"><img src="docs/assets/hero-poster.jpg" alt="The Tazkira Pill hangs from the notch of a MacBook and shows Subhan Allahi wa bihamdihi" width="100%"></a>
+<a href="https://awalhossainofficial.github.io/tazkira/"><img src="docs/assets/hero.gif" alt="A MacBook opens and the Tazkira Pill grows out of the notch, showing Subhan Allahi wa bihamdihi" width="100%"></a>
 
-<sub>▶ <a href="https://awalhossainofficial.github.io/tazkira/">Watch it open on a MacBook, and try it in your browser</a></sub>
+<sub><a href="https://awalhossainofficial.github.io/tazkira/">Try the three sizes in your browser</a></sub>
 
 # tazkira
 
