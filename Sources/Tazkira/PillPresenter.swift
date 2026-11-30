@@ -18,8 +18,13 @@ final class PillPresenter {
     /// Called when the user taps the Pill to say they recited it. Returns today's new count.
     var onSaid: () -> Int = { 0 }
 
-    init(choice: PillStyleChoice = .full) {
-        let style = choice.style
+    private var choice: PillStyleChoice
+    private var language: Language
+
+    init(choice: PillStyleChoice = .full, in language: Language = .english) {
+        self.choice = choice
+        self.language = language
+        let style = choice.style(in: language)
         self.style = style
         model = PillModel(style: style)
         panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
@@ -54,7 +59,18 @@ final class PillPresenter {
 
     /// Closes any open Pill at once so the next one starts clean in the new style.
     func setStyle(_ choice: PillStyleChoice) {
-        let newStyle = choice.style
+        self.choice = choice
+        restyle()
+    }
+
+    /// The open Pill closes so it never shows a mix of two languages.
+    func setLanguage(_ language: Language) {
+        self.language = language
+        restyle()
+    }
+
+    private func restyle() {
+        let newStyle = choice.style(in: language)
         hideTask?.cancel()
         panel.orderOut(nil)
         clock.hide(at: .now)

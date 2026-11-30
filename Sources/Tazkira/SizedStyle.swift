@@ -5,6 +5,7 @@ import TazkiraCore
 struct SizedStyle {
     enum Size { case quiet, oneLine, full }
     let size: Size
+    var language = Language.english
 
     var name: String {
         switch size {
@@ -116,7 +117,7 @@ struct SizedStyle {
                 Color.clear.frame(height: topSpace(on: screen))
             }
             if expanded {
-                Card(remembrance: remembrance, said: said, isOpen: isOpen)
+                Card(remembrance: remembrance, language: language, said: said, isOpen: isOpen)
                     .transition(.softQuickExit)
             }
         }
@@ -136,16 +137,16 @@ struct SizedStyle {
         .frame(height: max(lineHeight, screen.notchHeight))
     }
 
-    // A long dua would squeeze the English to a few letters, so then the Arabic shows alone.
+    // A long dua would squeeze its sound to a few letters, so then the Arabic shows alone.
     @MainActor
     private func line(for remembrance: Remembrance) -> some View {
-        let both = lineRow(for: remembrance, english: true)
+        let both = lineRow(for: remembrance, withSound: true)
         let fits = fittingWidth(of: both) + linePadding <= widestLine
-        return lineRow(for: remembrance, english: fits)
+        return lineRow(for: remembrance, withSound: fits)
     }
 
     // Centred, because the middle of a notch is the camera and both sides of it read badly.
-    private func lineRow(for remembrance: Remembrance, english: Bool) -> some View {
+    private func lineRow(for remembrance: Remembrance, withSound: Bool) -> some View {
         HStack(spacing: 10) {
             Image(systemName: "moon.fill").font(.system(size: 11))
                 .foregroundStyle(.white.opacity(0.7))
@@ -154,9 +155,9 @@ struct SizedStyle {
                 .environment(\.layoutDirection, .rightToLeft)
                 .offset(y: 3)
                 .layoutPriority(1)
-            if english {
+            if withSound {
                 Text("·").foregroundStyle(.white.opacity(0.4))
-                Text(remembrance.transliteration).font(.system(size: 12)).lineLimit(1)
+                Text(remembrance.sound(in: language)).font(.system(size: 12)).lineLimit(1)
                     .foregroundStyle(.white.opacity(0.8))
             }
         }
@@ -167,6 +168,7 @@ struct SizedStyle {
 /// The full text. Once said, the moon pulses, the Arabic glows and the footer shows today's count.
 private struct Card: View {
     let remembrance: Remembrance
+    let language: Language
     let said: Int?
     let isOpen: Bool
     // False for the first frame, so a card that slides in on hover still arrives line by line.
@@ -180,10 +182,10 @@ private struct Card: View {
                 .shadow(color: .white.opacity(said == nil ? 0 : 0.6), radius: 10)
                 .animation(.easeOut(duration: 0.5).paced, value: said)
                 .modifier(Arrive(shown: shown, order: 0))
-            Text(remembrance.transliteration).font(.system(size: 14, weight: .medium)).italic()
+            Text(remembrance.sound(in: language)).font(.system(size: 14, weight: .medium)).soundStyle(language)
                 .foregroundStyle(.white.opacity(0.9))
                 .modifier(Arrive(shown: shown, order: 1))
-            Text(remembrance.meaning).font(.system(size: 13)).lineSpacing(3)
+            Text(remembrance.meaning(in: language)).font(.system(size: 13)).lineSpacing(3)
                 .foregroundStyle(.white.opacity(0.72))
                 .modifier(Arrive(shown: shown, order: 2))
             HStack(spacing: 6) {

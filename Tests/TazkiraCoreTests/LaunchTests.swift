@@ -49,4 +49,17 @@ import Testing
         #expect(try decode("wings") == .oneLine)
         #expect(try decode("peek") == .quiet)
     }
+
+    @Test func aMissingOrUnknownLanguageLoadsAsEnglishAndKeepsTheRest() throws {
+        let decode = { (json: String) in try JSONDecoder().decode(SchedulerState.self, from: Data(json.utf8)) }
+        #expect(try decode(#"{"intervalMinutes":30}"#).language == .english)
+
+        let unknown = try decode(#"{"intervalMinutes":10,"pillStyle":"peek","language":"urdu"}"#)
+        #expect(unknown.language == .english)
+        #expect(unknown.pillStyle == .quiet)
+        #expect(unknown.intervalMinutes == 10)
+
+        let saved = try JSONEncoder().encode(SchedulerState(language: .bangla))
+        #expect(try JSONDecoder().decode(SchedulerState.self, from: saved).language == .bangla)
+    }
 }

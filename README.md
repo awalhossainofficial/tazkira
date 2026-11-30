@@ -14,7 +14,7 @@ macOS 14+ · Free and open source · No tracking
 
 <br>
 
-Every few minutes a small black Pill grows from the top of your screen and shows one short zikr, dua or durood: the Arabic, the same words in English letters, and a short meaning. It stays for 8 seconds and waits while your mouse is over it. Tap it once you've said it, and it counts towards today before closing.
+Every few minutes a small black Pill grows from the top of your screen and shows one short zikr, dua or durood: the Arabic, the same words in English letters, and a short meaning (or both in Bangla, if you pick it in Settings). It stays for 8 seconds and waits while your mouse is over it. Tap it once you've said it, and it counts towards today before closing.
 
 **Tazkira** lives in your menu bar, under a small moon.
 
@@ -26,6 +26,7 @@ Every few minutes a small black Pill grows from the top of your screen and shows
 - **Grows out of the notch.** On a MacBook with a notch, the Pill grows from it like part of the screen. On other Macs it grows down from the top edge.
 - **Said today.** Tap the Pill when you've said the words, and it shows how many you've said today. There is no streak to lose.
 - **Choose what you see.** Switch any Remembrance on or off in Settings.
+- **English or Bangla.** Pick in Settings which language shows how the Arabic sounds and what it means.
 - **Pause when you need quiet.** Pause for an hour or until 6 am tomorrow, or show one now from the menu.
 - **Opens at login** and remembers your settings.
 
@@ -87,7 +88,7 @@ If you'd rather build from the code, it takes about a minute.
 
 Every Remembrance and its source lives in [`Sources/TazkiraCore/BuiltInList.swift`](Sources/TazkiraCore/BuiltInList.swift). The references point to Sahih al-Bukhari, Sahih Muslim, Sunan Abi Dawud, Jami at-Tirmidhi and the Quran.
 
-If you spot a mistake in the Arabic, the English letters, the meaning or a reference, please [open an issue](https://github.com/awalhossainofficial/tazkira/issues). Getting these right matters more than anything else in the app.
+If you spot a mistake in the Arabic, the English or Bangla letters, the meaning or a reference, please [open an issue](https://github.com/awalhossainofficial/tazkira/issues). Getting these right matters more than anything else in the app.
 
 ## Working on it
 

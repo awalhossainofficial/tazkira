@@ -7,15 +7,18 @@ public struct SchedulerState: Codable, Equatable, Sendable {
     public var hasLaunchedBefore: Bool
     public var pillStyle: PillStyleChoice
     public var said: SaidCount
+    public var language: Language
 
     public init(intervalMinutes: Int = 15, pauseEnd: Date? = nil, switchedOff: Set<String> = [],
-                hasLaunchedBefore: Bool = false, pillStyle: PillStyleChoice = .full, said: SaidCount = SaidCount()) {
+                hasLaunchedBefore: Bool = false, pillStyle: PillStyleChoice = .full, said: SaidCount = SaidCount(),
+                language: Language = .english) {
         self.intervalMinutes = intervalMinutes
         self.pauseEnd = pauseEnd
         self.switchedOff = switchedOff
         self.hasLaunchedBefore = hasLaunchedBefore
         self.pillStyle = pillStyle
         self.said = said
+        self.language = language
     }
 
     // Settings saved before a field existed must still load.
@@ -30,6 +33,9 @@ public struct SchedulerState: Codable, Equatable, Sendable {
         pillStyle = (try? container.decodeIfPresent(String.self, forKey: .pillStyle))
             .flatMap { $0 }.flatMap(PillStyleChoice.init(saved:)) ?? .full
         said = (try? container.decodeIfPresent(SaidCount.self, forKey: .said)) ?? SaidCount()
+        // Same for a language this version doesn't know.
+        language = (try? container.decodeIfPresent(String.self, forKey: .language))
+            .flatMap { $0 }.flatMap(Language.init(rawValue:)) ?? .english
     }
 }
 
@@ -46,6 +52,11 @@ public enum PillStyleChoice: String, Codable, CaseIterable, Sendable {
         default: self.init(rawValue: saved)
         }
     }
+}
+
+/// The language the Pill shows how the Arabic sounds and what it means in. Settings lists the cases in this order.
+public enum Language: String, Codable, CaseIterable, Sendable {
+    case english, bangla
 }
 
 public struct IntervalError: Error, Equatable {

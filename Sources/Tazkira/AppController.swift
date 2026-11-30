@@ -4,7 +4,8 @@ import TazkiraCore
 @MainActor
 final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let scheduler = Scheduler(list: BuiltInList.all, state: StateStore.load())
-    private lazy var pill = PillPresenter(choice: scheduler.state.pillStyle)
+    private lazy var pill = PillPresenter(choice: scheduler.state.pillStyle,
+                                          in: scheduler.state.language)
     private var statusItem: NSStatusItem?
     private var ticker: Timer?
     private var systemEvents: SystemEvents?
@@ -18,6 +19,10 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // The Preview goes straight to the Pill, so the Round, the clock and a Pause stay untouched.
         onPickStyle: { [unowned self] choice in
             pill.setStyle(choice)
+            pill.show(BuiltInList.preview)
+        },
+        onPickLanguage: { [unowned self] language in
+            pill.setLanguage(language)
             pill.show(BuiltInList.preview)
         })
 

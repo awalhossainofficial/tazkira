@@ -87,6 +87,8 @@ public final class Scheduler {
 
     public func setPillStyle(_ style: PillStyleChoice) { state.pillStyle = style }
 
+    public func setLanguage(_ language: Language) { state.language = language }
+
     /// The user tapped the Pill to say they recited it. Returns today's new count.
     public func markSaid(at now: Date) -> Int { state.said.add(at: now, calendar: calendar) }
 

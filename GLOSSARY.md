@@ -7,7 +7,7 @@ A Mac menu-bar app that gently reminds the user to remember Allah through the da
 ### What is shown
 
 **Remembrance**:
-One piece of text to recite: a Zikr, a Dua or a Durood, shown in Arabic, then in English letters (its Transliteration), then with a short English meaning.
+One piece of text to recite: a Zikr, a Dua or a Durood, shown in Arabic, then how it sounds in English or Bangla letters (its Transliteration), then a short meaning in the same Language.
 _Avoid_: Item, quote, message, card
 
 **Zikr**:
@@ -36,6 +36,10 @@ _Avoid_: Notification, alert, popup
 The small black shape at the top centre of the screen where a Reminder appears, on every Mac whether or not it has a notch.
 _Avoid_: Dynamic Island, notch, banner
 
+**Language**:
+Which language the Pill shows a Remembrance's Transliteration and meaning in: English or Bangla. English until the user picks Bangla in Settings; the Arabic never changes.
+_Avoid_: Locale, Transliteration Choice
+
 **Pill Style**:
 How big the Pill is when it appears: Quiet (just a moon), One line (one line of text) or Full (the whole Remembrance). Quiet and One line open into the whole Remembrance under the mouse.
 _Avoid_: Theme, skin, layout, size (on its own)
@@ -49,7 +53,7 @@ The 8 seconds a Reminder stays on screen, which stop while the mouse is over the
 _Avoid_: Timer, countdown, timeout
 
 **Preview**:
-A sample Pill shown when the user picks a Pill Style, so they can see the look; it is not a Reminder and does not count toward the Round or the Interval.
+A sample Pill shown when the user picks a Pill Style or a Language, so they can see the look; it is not a Reminder and does not count toward the Round or the Interval.
 _Avoid_: Sample, demo, test Reminder
 
 **Interval**:

@@ -64,7 +64,28 @@ extension Remembrance {
     var kindAndSource: String { "\(kind.rawValue) · \(source)" }
 }
 
+extension Language {
+    /// What Settings calls this language.
+    var name: String {
+        switch self {
+        case .english: "English"
+        case .bangla: "বাংলা"
+        }
+    }
+}
+
+extension Text {
+    // Bangla has no true italic, and a fake slant looks broken.
+    func soundStyle(_ language: Language) -> Text { italic(language == .english) }
+}
+
 extension PillStyleChoice {
+    func style(in language: Language) -> SizedStyle {
+        var style = self.style
+        style.language = language
+        return style
+    }
+
     var style: SizedStyle {
         switch self {
         case .quiet: SizedStyle(size: .quiet)
