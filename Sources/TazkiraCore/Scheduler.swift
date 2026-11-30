@@ -35,6 +35,13 @@ public final class Scheduler {
         return show(at: now)
     }
 
+    /// True only the first time it is called, so the Pill offers English or Bangla once and never nags.
+    public func askLanguageOnce() -> Bool {
+        guard !state.hasBeenAskedLanguage else { return false }
+        state.hasBeenAskedLanguage = true
+        return true
+    }
+
     public func tick(at now: Date) -> Remembrance? {
         if let end = state.pauseEnd {
             if now >= end { resume(at: now) }

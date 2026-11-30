@@ -26,6 +26,23 @@ import Testing
         #expect(launch(with: old).1 == nil)
     }
 
+    @Test func theLanguageIsOfferedOnceToNewAndUpdatingUsersAlike() throws {
+        let fresh = Scheduler(list: sampleList(3), state: SchedulerState())
+        #expect(fresh.askLanguageOnce())
+        #expect(!fresh.askLanguageOnce())
+
+        let fromOneOne = try JSONDecoder().decode(
+            SchedulerState.self, from: Data(#"{"intervalMinutes":30,"language":"bangla"}"#.utf8))
+        let updated = Scheduler(list: sampleList(3), state: fromOneOne)
+        #expect(updated.askLanguageOnce())
+
+        let saved = try JSONEncoder().encode(updated.state)
+        let relaunched = Scheduler(list: sampleList(3),
+                                   state: try JSONDecoder().decode(SchedulerState.self, from: saved))
+        #expect(!relaunched.askLanguageOnce())
+        #expect(relaunched.state.language == .bangla)
+    }
+
     @Test func aMissingOrUnknownPillStyleLoadsAsFullAndKeepsTheRest() throws {
         let decode = { (json: String) in try JSONDecoder().decode(SchedulerState.self, from: Data(json.utf8)) }
         #expect(try decode(#"{"intervalMinutes":30}"#).pillStyle == .full)

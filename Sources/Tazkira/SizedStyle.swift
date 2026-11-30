@@ -6,6 +6,8 @@ struct SizedStyle {
     enum Size { case quiet, oneLine, full }
     let size: Size
     var language = Language.english
+    /// The first Pill opens fully and offers English or Bangla until one is picked.
+    var asksLanguage = false
 
     var name: String {
         switch size {
@@ -31,16 +33,18 @@ struct SizedStyle {
     /// `said` is today's count once the user has tapped the Pill to say they recited it.
     @MainActor
     func pill(for remembrance: Remembrance, on screen: ScreenInfo, phase: PillPhase,
-              said: Int?, onClose: @escaping () -> Void) -> AnyView {
+              said: Int?, onClose: @escaping () -> Void,
+              onPickLanguage: @escaping (Language) -> Void) -> AnyView {
         let shape: PillShape = switch (phase, size) {
         case (.closed, _): closedShape(on: screen)
         case (.hovered, _), (.open, .full): cardShape(for: remembrance, on: screen)
+        case (.open, _) where asksLanguage: cardShape(for: remembrance, on: screen)
         case (.open, _): openShape(for: remembrance, on: screen)
         }
         let outline = NotchOutline(topRadius: shape.topRadius, bottomRadius: shape.bottomRadius)
-        let expanded = phase == .hovered || size == .full
+        let expanded = phase == .hovered || size == .full || asksLanguage
         let content = content(for: remembrance, on: screen, expanded: expanded,
-                              said: said, isOpen: phase != .closed)
+                              said: said, isOpen: phase != .closed, onPickLanguage: onPickLanguage)
             // Laid out at its final width, so the words never rewrap while the shape grows or shrinks.
             .frame(width: contentWidth(for: remembrance, on: screen, expanded: expanded))
             .overlay(alignment: .topTrailing) {
@@ -102,7 +106,8 @@ struct SizedStyle {
     // Folded, the top row fills the Pill; opened into the card, the row gives way to the full text.
     @MainActor
     private func content(for remembrance: Remembrance, on screen: ScreenInfo, expanded: Bool,
-                         said: Int?, isOpen: Bool = true) -> some View {
+                         said: Int?, isOpen: Bool = true,
+                         onPickLanguage: @escaping (Language) -> Void = { _ in }) -> some View {
         VStack(spacing: 0) {
             switch size {
             case .quiet:
@@ -117,7 +122,8 @@ struct SizedStyle {
                 Color.clear.frame(height: topSpace(on: screen))
             }
             if expanded {
-                Card(remembrance: remembrance, language: language, said: said, isOpen: isOpen)
+                Card(remembrance: remembrance, language: language, said: said, isOpen: isOpen,
+                     onPickLanguage: asksLanguage ? onPickLanguage : nil)
                     .transition(.softQuickExit)
             }
         }
@@ -171,6 +177,8 @@ private struct Card: View {
     let language: Language
     let said: Int?
     let isOpen: Bool
+    /// Set only while the Pill is asking which language to show.
+    let onPickLanguage: ((Language) -> Void)?
     // False for the first frame, so a card that slides in on hover still arrives line by line.
     @State private var appeared = false
 
@@ -198,6 +206,11 @@ private struct Card: View {
             }
             .padding(.top, 2)
             .modifier(Arrive(shown: shown, order: 3))
+            if let onPickLanguage {
+                LanguageChoice(onPick: onPickLanguage)
+                    .padding(.top, 10)
+                    .modifier(Arrive(shown: shown, order: 4))
+            }
         }
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
@@ -242,6 +255,41 @@ private struct PulsingMoon: View {
                     CubicKeyframe(0, duration: 0.75)
                 }
             }
+    }
+}
+
+private struct LanguageChoice: View {
+    let onPick: (Language) -> Void
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Text("Show the sound and meaning in")
+                .font(.system(size: 11))
+                .foregroundStyle(.white.opacity(0.55))
+            HStack(spacing: 8) {
+                LanguageButton(title: "English") { onPick(.english) }
+                LanguageButton(title: "বাংলা") { onPick(.bangla) }
+            }
+        }
+    }
+}
+
+private struct LanguageButton: View {
+    let title: String
+    let action: () -> Void
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.white.opacity(isHovered ? 1 : 0.85))
+                .padding(.horizontal, 16)
+                .frame(height: 26)
+                .background(Capsule().fill(.white.opacity(isHovered ? 0.24 : 0.12)))
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
     }
 }
 

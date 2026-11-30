@@ -8,10 +8,11 @@ public struct SchedulerState: Codable, Equatable, Sendable {
     public var pillStyle: PillStyleChoice
     public var said: SaidCount
     public var language: Language
+    public var hasBeenAskedLanguage: Bool
 
     public init(intervalMinutes: Int = 15, pauseEnd: Date? = nil, switchedOff: Set<String> = [],
                 hasLaunchedBefore: Bool = false, pillStyle: PillStyleChoice = .full, said: SaidCount = SaidCount(),
-                language: Language = .english) {
+                language: Language = .english, hasBeenAskedLanguage: Bool = false) {
         self.intervalMinutes = intervalMinutes
         self.pauseEnd = pauseEnd
         self.switchedOff = switchedOff
@@ -19,6 +20,7 @@ public struct SchedulerState: Codable, Equatable, Sendable {
         self.pillStyle = pillStyle
         self.said = said
         self.language = language
+        self.hasBeenAskedLanguage = hasBeenAskedLanguage
     }
 
     // Settings saved before a field existed must still load.
@@ -36,6 +38,8 @@ public struct SchedulerState: Codable, Equatable, Sendable {
         // Same for a language this version doesn't know.
         language = (try? container.decodeIfPresent(String.self, forKey: .language))
             .flatMap { $0 }.flatMap(Language.init(rawValue:)) ?? .english
+        // People updating from 1.1 were never asked, so they get asked once too.
+        hasBeenAskedLanguage = try container.decodeIfPresent(Bool.self, forKey: .hasBeenAskedLanguage) ?? false
     }
 }
 
