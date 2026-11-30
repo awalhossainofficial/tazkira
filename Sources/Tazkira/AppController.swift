@@ -42,11 +42,18 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             StateStore.save(scheduler.state)
             return count
         }
-        scheduler.start(at: Date())
-        if let welcome = scheduler.firstLaunchReminder(at: Date()) {
-            pill.show(welcome)
-            try? LoginItem.set(true)
+        pill.onPickLanguage = { [unowned self] language in
+            scheduler.setLanguage(language)
+            StateStore.save(scheduler.state)
         }
+        scheduler.start(at: Date())
+        let welcome = scheduler.firstLaunchReminder(at: Date())
+        if scheduler.askLanguageOnce() {
+            pill.show(welcome ?? BuiltInList.preview, askingLanguage: true)
+        } else if let welcome {
+            pill.show(welcome)
+        }
+        if welcome != nil { try? LoginItem.set(true) }
         StateStore.save(scheduler.state)
         systemEvents = SystemEvents { [weak self] event in self?.handle(event) }
         ticker = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in

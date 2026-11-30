@@ -17,6 +17,8 @@ final class PillPresenter {
 
     /// Called when the user taps the Pill to say they recited it. Returns today's new count.
     var onSaid: () -> Int = { 0 }
+    /// Called when the user answers the first Pill's English or Bangla question.
+    var onPickLanguage: (Language) -> Void = { _ in }
 
     private var choice: PillStyleChoice
     private var language: Language
@@ -41,6 +43,7 @@ final class PillPresenter {
         model.onHover = { [weak self] inside in self?.hoverChanged(inside) }
         model.onClick = { [weak self] in self?.markSaid() }
         model.onClose = { [weak self] in self?.hide() }
+        model.onPickLanguage = { [weak self] in self?.pickLanguage($0) }
         screenObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
         ) { [weak self] _ in MainActor.assumeIsolated { self?.screensChanged() } }
@@ -49,12 +52,13 @@ final class PillPresenter {
     /// A display was plugged in, unplugged or rearranged: show the same Remembrance again where it now belongs.
     private func screensChanged() {
         guard clock.isShowing, let remembrance = model.remembrance else { return }
+        let asking = style.asksLanguage
         hideTask?.cancel()
         panel.orderOut(nil)
         clock.hide(at: .now)
         model.phase = .closed
         screen = nil
-        show(remembrance)
+        show(remembrance, askingLanguage: asking)
     }
 
     /// Closes any open Pill at once so the next one starts clean in the new style.
@@ -79,8 +83,14 @@ final class PillPresenter {
         model.style = newStyle
     }
 
-    func show(_ remembrance: Remembrance) {
+    func show(_ remembrance: Remembrance, askingLanguage: Bool = false) {
         let isShowing = clock.isShowing
+        // A reminder arriving mid-question keeps the question up until it is answered.
+        let asking = askingLanguage || (isShowing && style.asksLanguage)
+        if style.asksLanguage != asking {
+            style.asksLanguage = asking
+            model.style = style
+        }
         // A Pill already up stays on its screen; a new one follows the mouse.
         let mouseScreen = NSScreen.screens.first { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) }
         guard let screen = (isShowing ? screen : nil) ?? mouseScreen ?? NSScreen.main else { return }
@@ -111,6 +121,22 @@ final class PillPresenter {
             }
         }
         self.screen = screen
+        clock.show(at: .now)
+        clockChanged()
+    }
+
+    /// Switches the open Pill to the picked language and then lets it close as usual.
+    private func pickLanguage(_ language: Language) {
+        guard clock.isShowing, let remembrance = model.remembrance, let screen else { return }
+        onPickLanguage(language)
+        self.language = language
+        style = choice.style(in: language)
+        let size = style.largestSize(for: remembrance, on: ScreenInfo(screen))
+        let frame = NSRect(x: screen.frame.midX - size.width / 2 - margin,
+                           y: screen.frame.maxY - size.height - margin,
+                           width: size.width + margin * 2, height: size.height + margin)
+        panel.setFrame(frame.union(panel.frame), display: true)
+        withAnimation(Motion.hover) { model.style = style }
         clock.show(at: .now)
         clockChanged()
     }
@@ -157,7 +183,8 @@ final class PillPresenter {
     /// Sets one alarm for when the Pill Clock runs out.
     private func clockChanged() {
         hideTask?.cancel()
-        guard let hidesAt = clock.hidesAt else { return }
+        // The question stays until it is answered or closed.
+        guard !style.asksLanguage, let hidesAt = clock.hidesAt else { return }
         hideTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(max(0, hidesAt.timeIntervalSinceNow)))
             guard !Task.isCancelled else { return }
@@ -177,6 +204,7 @@ final class PillModel {
     var onHover: (Bool) -> Void = { _ in }
     var onClick: () -> Void = {}
     var onClose: () -> Void = {}
+    var onPickLanguage: (Language) -> Void = { _ in }
 
     init(style: SizedStyle) { self.style = style }
 }
@@ -188,7 +216,8 @@ private struct PillView: View {
         Group {
             if let remembrance = model.remembrance, let screen = model.screen {
                 model.style.pill(for: remembrance, on: screen, phase: model.phase,
-                                 said: model.said, onClose: model.onClose)
+                                 said: model.said, onClose: model.onClose,
+                                 onPickLanguage: model.onPickLanguage)
                     .onHover { model.onHover($0) }
                     .onTapGesture { model.onClick() }
             }
